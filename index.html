@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZUVX — Gym Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--primary:#6C5CE7;--primary-light:#EEE9FF;--green:#00C48C;--green-light:#E3FAF3;--orange:#FF9800;--orange-light:#FFF3E0;--red:#FF5252;--red-light:#FFEBEE;--blue:#2979FF;--blue-light:#E3EEFF;--bg:#F4F6FB;--card:#FFFFFF;--text:#1A1D2E;--muted:#9A9EB5;--soft:#6B6F8A;--border:#EAEDF5;--sidebar-w:230px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden;}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--border);position:fixed;height:100vh;display:flex;flex-direction:column;z-index:200;overflow-y:auto;transition:transform .3s;}
+.logo-area{padding:18px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-box{width:42px;height:42px;background:linear-gradient(135deg,#FFB300,#F57C00);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;color:#fff;box-shadow:0 4px 12px rgba(245,124,0,.28);flex-shrink:0;}
+.logo-name{font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;letter-spacing:1px;}
+.logo-sub{font-size:9.5px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.ng{padding:14px 12px 4px;}
+.ng-label{font-size:9.5px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;padding:0 8px;margin-bottom:5px;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:10px;cursor:pointer;transition:all .18s;color:var(--soft);font-size:13px;font-weight:600;margin-bottom:2px;}
+.ni:hover{background:var(--bg);color:var(--primary);}
+.ni.active{background:var(--primary-light);color:var(--primary);}
+.ni-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ni.active .ni-icon{background:var(--primary);}
+.ni:not(.active) .ni-icon{background:var(--bg);}
+.ni.active .ni-icon svg{stroke:#fff;}
+.ni:not(.active) .ni-icon svg{stroke:var(--muted);}
+.ni:hover:not(.active) .ni-icon{background:var(--primary-light);}
+.ni:hover:not(.active) .ni-icon svg{stroke:var(--primary);}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sf{margin-top:auto;padding:12px;border-top:1px solid var(--border);}
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+/* TOPBAR */
+.tb{height:62px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:13px;position:sticky;top:0;z-index:100;}
+.mbtn{cursor:pointer;color:var(--muted);padding:4px;transition:color .18s;}
+.mbtn:hover{color:var(--primary);}
+.sw{flex:1;max-width:420px;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;display:flex;align-items:center;gap:8px;padding:0 13px;height:38px;transition:border-color .2s;}
+.sw:focus-within{border-color:var(--primary);}
+.sw input{background:none;border:none;outline:none;color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;width:100%;}
+.sw input::placeholder{color:var(--muted);}
+.tr{margin-left:auto;display:flex;align-items:center;gap:11px;}
+.dp{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--soft);cursor:pointer;}
+.ib{width:38px;height:38px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .18s;}
+.ib:hover{border-color:var(--primary);background:var(--primary-light);}
+.nb{position:absolute;top:5px;right:5px;width:16px;height:16px;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
+.aw{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:5px 11px 5px 5px;cursor:pointer;}
+.aa{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#6C5CE7,#3D31C0);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;}
+.an{font-size:13px;font-weight:700;}
+.ar{font-size:10px;color:var(--muted);}
+/* CONTENT */
+.con{padding:22px 26px;display:flex;flex-direction:column;gap:20px;}
+.ptitle{font-family:'Poppins',sans-serif;font-size:21px;font-weight:700;}
+.psub{font-size:13px;color:var(--muted);margin-top:2px;}
+/* STATS */
+.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+.sc{background:#fff;border-radius:15px;padding:17px 18px;border:1px solid var(--border);transition:all .2s;cursor:default;}
+.sc:hover{box-shadow:0 6px 22px rgba(0,0,0,.07);transform:translateY(-2px);}
+.si{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:11px;}
+.sl{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.sv{font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;margin:3px 0 6px;}
+.sch{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;}
+.sch.up{color:var(--green);}
+.sch.dn{color:var(--red);}
+.schf{color:var(--muted);font-weight:400;margin-left:2px;}
+/* MID */
+.mg{display:grid;grid-template-columns:1fr 290px 235px;gap:16px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:19px 21px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ct{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;}
+.fb{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:600;color:var(--soft);cursor:pointer;display:flex;align-items:center;gap:4px;font-family:'Nunito',sans-serif;}
+/* Donut */
+.dw{display:flex;flex-direction:column;align-items:center;gap:13px;}
+.dc{position:relative;width:154px;height:154px;}
+.dcen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.dn{font-family:'Poppins',sans-serif;font-size:24px;font-weight:800;}
+.dl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.leg{display:flex;flex-direction:column;gap:7px;width:100%;}
+.lr{display:flex;align-items:center;gap:7px;font-size:12px;}
+.ld{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.ln{flex:1;color:var(--soft);font-weight:500;}
+.lv{font-weight:700;color:var(--text);}
+.lp{color:var(--muted);font-size:10.5px;margin-left:2px;}
+/* QA */
+.qal{display:flex;flex-direction:column;gap:7px;}
+.qab{display:flex;align-items:center;gap:9px;padding:10px 11px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .18s;font-size:13px;font-weight:600;color:var(--soft);}
+.qab:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary);transform:translateX(3px);}
+.qab:active{transform:scale(.98);}
+.qi{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+/* BOTTOM */
+.br{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.val{font-size:11.5px;font-weight:700;color:var(--primary);cursor:pointer;text-transform:uppercase;letter-spacing:.5px;}
+.val:hover{text-decoration:underline;}
+table{width:100%;border-collapse:collapse;margin-top:9px;}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700;padding:5px 7px 9px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:8px 7px;font-size:12.5px;color:var(--soft);border-bottom:1px solid rgba(0,0,0,.04);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(108,92,231,.03);}
+.mc{display:flex;align-items:center;gap:7px;}
+.av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0;}
+.mn{font-size:12.5px;font-weight:700;color:var(--text);}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:700;}
+.ba{background:#E3FAF3;color:#00A374;}
+.bp{background:#E3EEFF;color:#1A6BD4;}
+.bpn{background:#FFF3E0;color:#C85A00;}
+.bx{background:#FFEBEE;color:#C62828;}
+/* EXPIRY */
+.el{display:flex;flex-direction:column;}
+.ei{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);}
+.ei:last-child{border-bottom:none;}
+.ename{font-size:13px;font-weight:700;}
+.eplan{font-size:11px;color:var(--muted);margin-top:1px;}
+.dc2{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;}
+.dr{background:#FFEBEE;color:#C62828;}
+.do{background:#FFF3E0;color:#C85A00;}
+.dy{background:#FFFDE7;color:#B07D00;}
+.dg{background:#E3FAF3;color:#00A374;}
+/* PROMO */
+.promo{background:linear-gradient(135deg,#4527A0,#6C5CE7 60%,#7986CB);border-radius:15px;padding:20px;position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;}
+.promo::after{content:'💪';position:absolute;right:14px;bottom:8px;font-size:54px;opacity:.18;}
+.ptl{font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;line-height:1.3;}
+.ptsub{font-size:12px;opacity:.8;margin-top:5px;line-height:1.5;}
+.ptbadge{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.55;margin-top:10px;}
+/* PAGE SYSTEM */
+.page{display:none;}
+.page.active{display:block;}
+.inner{padding:22px 26px;}
+.ph{font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px;}
+.pd{color:var(--muted);font-size:13px;margin-bottom:22px;}
+.btc{background:#fff;border:1px solid var(--border);border-radius:15px;padding:20px;}
+.ptb{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ps{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;font-family:'Nunito',sans-serif;font-size:13px;outline:none;width:260px;color:var(--text);}
+.ps:focus{border-color:var(--primary);}
+.addbtn{background:linear-gradient(135deg,#6C5CE7,#4527A0);color:#fff;border:none;border-radius:10px;padding:9px 17px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:6px;}
+.addbtn:hover{opacity:.9;transform:translateY(-1px);}
+.addbtn:active{transform:scale(.98);}
+.ebtn{background:var(--primary-light);color:var(--primary);border:none;border-radius:7px;padding:5px 11px;cursor:pointer;font-weight:700;font-size:12px;font-family:'Nunito',sans-serif;}
+.ebtn:hover{background:var(--primary);color:#fff;}
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s;}
+.mo.open{opacity:1;pointer-events:all;}
+.md{background:#fff;border-radius:18px;padding:26px 28px;width:450px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.16);transform:translateY(18px) scale(.97);transition:all .25s cubic-bezier(.34,1.3,.64,1);max-height:85vh;overflow-y:auto;}
+.mo.open .md{transform:translateY(0) scale(1);}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.mt{font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;}
+.mc2{width:30px;height:30px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--soft);transition:all .15s;}
+.mc2:hover{background:var(--red);color:#fff;border-color:var(--red);}
+.fr{display:flex;flex-direction:column;gap:4px;margin-bottom:13px;}
+.fr label{font-size:12px;font-weight:700;color:var(--soft);letter-spacing:.3px;}
+.fr input,.fr select,.fr textarea{background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font-family:'Nunito',sans-serif;font-size:13.5px;color:var(--text);outline:none;width:100%;transition:border-color .18s;}
+.fr input:focus,.fr select:focus,.fr textarea:focus{border-color:var(--primary);}
+.fr textarea{resize:vertical;min-height:75px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;}
+.sbtn{width:100%;padding:12px;background:linear-gradient(135deg,#6C5CE7,#4527A0);color:#fff;border:none;border-radius:11px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;margin-top:5px;box-shadow:0 4px 14px rgba(108,92,231,.28);}
+.sbtn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(108,92,231,.32);}
+.sbtn:active{transform:scale(.98);}
+/* TOAST */
+.toast{position:fixed;bottom:26px;right:26px;background:#1A1D2E;color:#fff;padding:12px 18px;border-radius:11px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:9999;transform:translateY(70px);opacity:0;transition:all .3s cubic-bezier(.34,1.3,.64,1);display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateY(0);opacity:1;}
+/* ANIM */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.sc{animation:fu .35s ease both;}
+.sc:nth-child(1){animation-delay:.05s}.sc:nth-child(2){animation-delay:.1s}.sc:nth-child(3){animation-delay:.15s}.sc:nth-child(4){animation-delay:.2s}.sc:nth-child(5){animation-delay:.25s}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#F4F6FB}::-webkit-scrollbar-thumb{background:#D0D4E8;border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sb">
+  <div class="logo-area">
+    <div class="logo-box">ZX</div>
+    <div><div class="logo-name">ZUVX</div><div class="logo-sub">Gym Management</div></div>
+  </div>
+  <div class="ng">
+    <div class="ng-label">Management</div>
+    <div class="ni active" onclick="goPage('dashboard',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</div>
+    <div class="ni" onclick="goPage('members',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>Members</div>
+    <div class="ni" onclick="goPage('trainers',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8 8 0 0113 0"/></svg></div>Trainers</div>
+    <div class="ni" onclick="goPage('attendance',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>Attendance</div>
+    <div class="ni" onclick="goPage('memberships',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>Memberships</div>
+    <div class="ni" onclick="goPage('payments',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>Payments</div>
+    <div class="ni" onclick="goPage('workout',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 17l4-8 4 4 4-6 4 10"/></svg></div>Workout Programs</div>
+    <div class="ni" onclick="goPage('diet',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/></svg></div>Diet Plans</div>
+  </div>
+  <div class="ng">
+    <div class="ng-label">Communication</div>
+    <div class="ni" onclick="goPage('messages',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>Messages<span class="nbadge">3</span></div>
+    <div class="ni" onclick="goPage('announce',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>Announcements</div>
+  </div>
+  <div class="ng">
+    <div class="ng-label">Reports & Analytics</div>
+    <div class="ni" onclick="goPage('reports',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>Reports</div>
+    <div class="ni" onclick="goPage('analytics',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>Analytics</div>
+  </div>
+  <div class="ng">
+    <div class="ng-label">Settings</div>
+    <div class="ni" onclick="goPage('settings',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>Settings</div>
+    <div class="ni" onclick="goPage('staff',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>Staff Management</div>
+    <div class="ni" onclick="goPage('backup',this)"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>Backup & Restore</div>
+  </div>
+  <div class="sf">
+    <div class="ni" onclick="toast('👋 Logging out...')"><div class="ni-icon"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>Logout</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="tb">
+    <div class="mbtn" onclick="toggleSb()"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
+    <div class="sw"><svg width="14" height="14" fill="none" stroke="#9A9EB5" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" placeholder="Search members, payments, trainers, plans..." oninput="handleSearch(this.value)"></div>
+    <div class="tr">
+      <div class="dp"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 22, 2024<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      <div class="ib" onclick="toast('🔔 You have 8 new notifications!')"><svg width="16" height="16" fill="none" stroke="#6B6F8A" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="nb">8</span></div>
+      <div class="aw"><div class="aa">A</div><div><div class="an">Admin</div><div class="ar">Super Admin</div></div><svg width="11" height="11" fill="none" stroke="#9A9EB5" stroke-width="2" viewBox="0 0 24 24" style="margin-left:4px"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+  </header>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="pg-dashboard">
+  <div class="con">
+    <div><div class="ptitle">Welcome back, Admin! 👋</div><div class="psub">Here's what's happening with ZUVX Gym today.</div></div>
+    <!-- Stats -->
+    <div class="sr">
+      <div class="sc"><div class="si" style="background:#EEE9FF"><svg width="21" height="21" fill="none" stroke="#6C5CE7" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><div class="sl">Total Members</div><div class="sv">1,248</div><div class="sch up">▲ 12.5% <span class="schf">from last month</span></div></div>
+      <div class="sc"><div class="si" style="background:#E3FAF3"><svg width="21" height="21" fill="none" stroke="#00C48C" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75M21 21v-2a4 4 0 00-3-3.87"/></svg></div><div class="sl">Active Members</div><div class="sv">1,023</div><div class="sch up">▲ 8.4% <span class="schf">from last month</span></div></div>
+      <div class="sc"><div class="si" style="background:#FFF3E0"><svg width="21" height="21" fill="none" stroke="#FF9800" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="sl">Total Revenue</div><div class="sv" style="font-size:18px">₹2,45,800</div><div class="sch up">▲ 15.3% <span class="schf">from last month</span></div></div>
+      <div class="sc"><div class="si" style="background:#FFEBEE"><svg width="21" height="21" fill="none" stroke="#FF5252" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><div class="sl">Pending Payments</div><div class="sv" style="font-size:18px">₹28,750</div><div class="sch dn">▼ 5.2% <span class="schf">from last month</span></div></div>
+      <div class="sc"><div class="si" style="background:#E3EEFF"><svg width="21" height="21" fill="none" stroke="#2979FF" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><div class="sl">Check-ins Today</div><div class="sv">312</div><div class="sch up">▲ 10.1% <span class="schf">from yesterday</span></div></div>
+    </div>
+    <!-- Mid -->
+    <div class="mg">
+      <div class="card"><div class="ch"><span class="ct">Revenue Overview</span><button class="fb">This Month <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div><canvas id="revChart" height="118"></canvas></div>
+      <div class="card"><div class="ch"><span class="ct">Membership Status</span><button class="fb">This Month <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+        <div class="dw"><div class="dc"><canvas id="donChart"></canvas><div class="dcen"><div class="dn">1,248</div><div class="dl">Total</div></div></div>
+        <div class="leg"><div class="lr"><div class="ld" style="background:#00C48C"></div><span class="ln">Active</span><span class="lv">1,023<span class="lp">(82%)</span></span></div><div class="lr"><div class="ld" style="background:#FF5252"></div><span class="ln">Expired</span><span class="lv">125<span class="lp">(10%)</span></span></div><div class="lr"><div class="ld" style="background:#FF9800"></div><span class="ln">Expiring Soon</span><span class="lv">100<span class="lp">(8%)</span></span></div></div></div>
+      </div>
+      <div class="card"><div class="ch"><span class="ct">Quick Actions</span></div>
+        <div class="qal">
+          <div class="qab" onclick="openM('addMember')"><div class="qi" style="background:#EEE9FF">➕</div>Add New Member</div>
+          <div class="qab" onclick="openM('addTrainer')"><div class="qi" style="background:#E3FAF3">🏋️</div>Add New Trainer</div>
+          <div class="qab" onclick="openM('recPayment')"><div class="qi" style="background:#FFF3E0">💳</div>Record Payment</div>
+          <div class="qab" onclick="openM('markAtt')"><div class="qi" style="background:#E3EEFF">✅</div>Mark Attendance</div>
+          <div class="qab" onclick="openM('announce')"><div class="qi" style="background:#F3E5F5">📢</div>Create Announcement</div>
+        </div>
+      </div>
+    </div>
+    <!-- Bottom Tables -->
+    <div class="br">
+      <div class="card"><div class="ch"><span class="ct">Recent Members</span><span class="val" onclick="goPage('members',document.querySelectorAll('.ni')[1])">View All</span></div>
+        <table><thead><tr><th>Name</th><th>Contact</th><th>Plan</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#6C5CE7,#4527A0)">RS</div><span class="mn">Rahul Sharma</span></div></td><td>9876543210</td><td>Gold Plan</td><td>May 22</td><td><span class="badge ba">Active</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#00C48C,#007A58)">SP</div><span class="mn">Sneha Patel</span></div></td><td>8765432109</td><td>Silver Plan</td><td>May 21</td><td><span class="badge ba">Active</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#FF9800,#E65100)">AK</div><span class="mn">Amit Kumar</span></div></td><td>7654321098</td><td>Gold Plan</td><td>May 20</td><td><span class="badge ba">Active</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#E91E63,#880E4F)">PS</div><span class="mn">Pooja Singh</span></div></td><td>6543210987</td><td>Basic Plan</td><td>May 19</td><td><span class="badge ba">Active</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#2979FF,#1565C0)">VV</div><span class="mn">Vikas Verma</span></div></td><td>5432109876</td><td>Silver Plan</td><td>May 18</td><td><span class="badge ba">Active</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="card"><div class="ch"><span class="ct">Recent Payments</span><span class="val" onclick="goPage('payments',document.querySelectorAll('.ni')[5])">View All</span></div>
+        <table><thead><tr><th>Member</th><th>Amount</th><th>Plan</th><th>Date</th><th>Status</th></tr></thead><tbody>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#6C5CE7,#4527A0)">RS</div><span class="mn">Rahul Sharma</span></div></td><td style="font-weight:700;color:#00A374">₹6,000</td><td>Gold</td><td>May 22</td><td><span class="badge bp">Paid</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#00C48C,#007A58)">SP</div><span class="mn">Sneha Patel</span></div></td><td style="font-weight:700;color:#00A374">₹4,000</td><td>Silver</td><td>May 21</td><td><span class="badge bp">Paid</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#FF9800,#E65100)">AK</div><span class="mn">Amit Kumar</span></div></td><td style="font-weight:700;color:#00A374">₹6,000</td><td>Gold</td><td>May 20</td><td><span class="badge bp">Paid</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#E91E63,#880E4F)">PS</div><span class="mn">Pooja Singh</span></div></td><td style="font-weight:700;color:#C85A00">₹3,000</td><td>Basic</td><td>May 19</td><td><span class="badge bpn">Pending</span></td></tr>
+          <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#2979FF,#1565C0)">VV</div><span class="mn">Vikas Verma</span></div></td><td style="font-weight:700;color:#00A374">₹4,000</td><td>Silver</td><td>May 18</td><td><span class="badge bp">Paid</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <!-- Expiry + Promo -->
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:16px">
+      <div class="card"><div class="ch"><span class="ct">Upcoming Membership Expiries</span><span class="val">View All</span></div>
+        <div class="el">
+          <div class="ei"><div><div class="ename">Rahul Sharma</div><div class="eplan">Gold Plan</div></div><div class="dc2 dr">2 days left</div></div>
+          <div class="ei"><div><div class="ename">Sneha Patel</div><div class="eplan">Silver Plan</div></div><div class="dc2 do">5 days left</div></div>
+          <div class="ei"><div><div class="ename">Amit Kumar</div><div class="eplan">Gold Plan</div></div><div class="dc2 dy">7 days left</div></div>
+          <div class="ei"><div><div class="ename">Pooja Singh</div><div class="eplan">Basic Plan</div></div><div class="dc2 dg">10 days left</div></div>
+        </div>
+      </div>
+      <div class="promo"><div><div class="ptl">Keep Your Gym<br>Growing Stronger!</div><div class="ptsub">You're doing great. Let's achieve more this month!</div></div><div class="ptbadge">ZUVX • Premium Management</div></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- MEMBERS PAGE -->
+  <div class="page" id="pg-members"><div class="inner">
+    <div class="ph">👥 Members</div><div class="pd">Manage all gym members</div>
+    <div class="btc">
+      <div class="ptb"><input class="ps" type="text" placeholder="🔍  Search members..."><button class="addbtn" onclick="openM('addMember')">➕ Add New Member</button></div>
+      <table><thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Plan</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#6C5CE7,#4527A0)">RS</div><span class="mn">Rahul Sharma</span></div></td><td>9876543210</td><td>rahul@email.com</td><td>Gold Plan</td><td>May 22, 2024</td><td><span class="badge ba">Active</span></td><td><button class="ebtn" onclick="toast('✏️ Edit member')">Edit</button></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#00C48C,#007A58)">SP</div><span class="mn">Sneha Patel</span></div></td><td>8765432109</td><td>sneha@email.com</td><td>Silver Plan</td><td>May 21, 2024</td><td><span class="badge ba">Active</span></td><td><button class="ebtn" onclick="toast('✏️ Edit member')">Edit</button></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#FF9800,#E65100)">AK</div><span class="mn">Amit Kumar</span></div></td><td>7654321098</td><td>amit@email.com</td><td>Gold Plan</td><td>May 20, 2024</td><td><span class="badge ba">Active</span></td><td><button class="ebtn" onclick="toast('✏️ Edit member')">Edit</button></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#E91E63,#880E4F)">PS</div><span class="mn">Pooja Singh</span></div></td><td>6543210987</td><td>pooja@email.com</td><td>Basic Plan</td><td>May 19, 2024</td><td><span class="badge ba">Active</span></td><td><button class="ebtn" onclick="toast('✏️ Edit member')">Edit</button></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#2979FF,#1565C0)">VV</div><span class="mn">Vikas Verma</span></div></td><td>5432109876</td><td>vikas@email.com</td><td>Silver Plan</td><td>May 18, 2024</td><td><span class="badge ba">Active</span></td><td><button class="ebtn" onclick="toast('✏️ Edit member')">Edit</button></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#009688,#004D40)">NK</div><span class="mn">Nisha Kapoor</span></div></td><td>4321098765</td><td>nisha@email.com</td><td>Gold Plan</td><td>May 16, 2024</td><td><span class="badge bx">Expired</span></td><td><button class="ebtn" onclick="toast('✏️ Edit member')">Edit</button></td></tr>
+      </tbody></table>
+    </div>
+  </div></div>
+
+  <!-- TRAINERS PAGE -->
+  <div class="page" id="pg-trainers"><div class="inner">
+    <div class="ph">🏋️ Trainers</div><div class="pd">Manage certified trainers</div>
+    <div class="btc">
+      <div class="ptb"><input class="ps" type="text" placeholder="🔍  Search trainers..."><button class="addbtn" onclick="openM('addTrainer')">➕ Add New Trainer</button></div>
+      <table><thead><tr><th>Name</th><th>Specialization</th><th>Contact</th><th>Members</th><th>Experience</th><th>Status</th></tr></thead><tbody>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#6C5CE7,#4527A0)">RK</div><span class="mn">Ravi Krishnan</span></div></td><td>Strength & Conditioning</td><td>9812345670</td><td>32</td><td>6 yrs</td><td><span class="badge ba">Active</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#00C48C,#007A58)">PM</div><span class="mn">Priya Mehta</span></div></td><td>Yoga & Flexibility</td><td>9823456781</td><td>28</td><td>4 yrs</td><td><span class="badge ba">Active</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#FF9800,#E65100)">SK</div><span class="mn">Suresh Kaur</span></div></td><td>Cardio & HIIT</td><td>9834567892</td><td>45</td><td>8 yrs</td><td><span class="badge ba">Active</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#E91E63,#880E4F)">AN</div><span class="mn">Anita Nair</span></div></td><td>Zumba & Dance Fitness</td><td>9845678903</td><td>22</td><td>3 yrs</td><td><span class="badge ba">Active</span></td></tr>
+      </tbody></table>
+    </div>
+  </div></div>
+
+  <!-- PAYMENTS PAGE -->
+  <div class="page" id="pg-payments"><div class="inner">
+    <div class="ph">💳 Payments</div><div class="pd">Track all transactions</div>
+    <div class="btc">
+      <div class="ptb"><input class="ps" type="text" placeholder="🔍  Search payments..."><button class="addbtn" onclick="openM('recPayment')">➕ Record Payment</button></div>
+      <table><thead><tr><th>Member</th><th>Amount</th><th>Plan</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#6C5CE7,#4527A0)">RS</div><span class="mn">Rahul Sharma</span></div></td><td style="font-weight:700;color:#00A374">₹6,000</td><td>Gold Plan</td><td>UPI</td><td>May 22, 2024</td><td><span class="badge bp">Paid</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#00C48C,#007A58)">SP</div><span class="mn">Sneha Patel</span></div></td><td style="font-weight:700;color:#00A374">₹4,000</td><td>Silver Plan</td><td>Card</td><td>May 21, 2024</td><td><span class="badge bp">Paid</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#FF9800,#E65100)">AK</div><span class="mn">Amit Kumar</span></div></td><td style="font-weight:700;color:#00A374">₹6,000</td><td>Gold Plan</td><td>Cash</td><td>May 20, 2024</td><td><span class="badge bp">Paid</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#E91E63,#880E4F)">PS</div><span class="mn">Pooja Singh</span></div></td><td style="font-weight:700;color:#C85A00">₹3,000</td><td>Basic Plan</td><td>UPI</td><td>May 19, 2024</td><td><span class="badge bpn">Pending</span></td></tr>
+        <tr><td><div class="mc"><div class="av" style="background:linear-gradient(135deg,#2979FF,#1565C0)">VV</div><span class="mn">Vikas Verma</span></div></td><td style="font-weight:700;color:#00A374">₹4,000</td><td>Silver Plan</td><td>Card</td><td>May 18, 2024</td><td><span class="badge bp">Paid</span></td></tr>
+      </tbody></table>
+    </div>
+  </div></div>
+
+  <!-- SIMPLE PAGES -->
+  <div class="page" id="pg-attendance"><div class="inner"><div class="ph">✅ Attendance</div><div class="pd">Track daily check-ins</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">📋</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Attendance Module</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Mark and track member check-ins daily</div><button class="addbtn" style="margin:0 auto" onclick="openM('markAtt')">✅ Mark Attendance</button></div></div></div>
+
+  <div class="page" id="pg-memberships"><div class="inner"><div class="ph">🎫 Memberships</div><div class="pd">Manage membership plans</div><div class="btc"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:10px"><div style="padding:22px;background:linear-gradient(135deg,#FFB300,#F57C00);border-radius:14px;color:#fff;cursor:pointer" onclick="toast('⭐ Gold Plan selected')"><div style="font-size:24px;margin-bottom:8px">⭐</div><div style="font-weight:800;font-size:18px">Gold Plan</div><div style="font-size:13px;opacity:.85;margin:4px 0">₹6,000/month</div><div style="font-size:12px;opacity:.7">Unlimited access + PT</div></div><div style="padding:22px;background:linear-gradient(135deg,#9E9E9E,#616161);border-radius:14px;color:#fff;cursor:pointer" onclick="toast('🥈 Silver Plan selected')"><div style="font-size:24px;margin-bottom:8px">🥈</div><div style="font-weight:800;font-size:18px">Silver Plan</div><div style="font-size:13px;opacity:.85;margin:4px 0">₹4,000/month</div><div style="font-size:12px;opacity:.7">Full gym access</div></div><div style="padding:22px;background:linear-gradient(135deg,#6C5CE7,#4527A0);border-radius:14px;color:#fff;cursor:pointer" onclick="toast('🏅 Basic Plan selected')"><div style="font-size:24px;margin-bottom:8px">🏅</div><div style="font-weight:800;font-size:18px">Basic Plan</div><div style="font-size:13px;opacity:.85;margin:4px 0">₹3,000/month</div><div style="font-size:12px;opacity:.7">Cardio zone access</div></div></div></div></div></div>
+
+  <div class="page" id="pg-workout"><div class="inner"><div class="ph">💪 Workout Programs</div><div class="pd">Create and assign workout programs</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">🏋️</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Workout Programs</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Assign personalized programs to members</div><button class="addbtn" style="margin:0 auto" onclick="toast('💪 Program editor opened')">Create Program</button></div></div></div>
+
+  <div class="page" id="pg-diet"><div class="inner"><div class="ph">🥗 Diet Plans</div><div class="pd">Nutrition and meal planning</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">🥦</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Diet Plans</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Create and assign nutrition plans to members</div><button class="addbtn" style="margin:0 auto" onclick="toast('🥗 Diet plan editor opened')">Create Diet Plan</button></div></div></div>
+
+  <div class="page" id="pg-messages"><div class="inner"><div class="ph">💬 Messages</div><div class="pd">Member communications</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">💬</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">3 Unread Messages</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Stay connected with your members</div><button class="addbtn" style="margin:0 auto" onclick="toast('💬 Inbox opened')">Open Inbox</button></div></div></div>
+
+  <div class="page" id="pg-announce"><div class="inner"><div class="ph">📢 Announcements</div><div class="pd">Broadcast to all members</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">📢</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Create Announcements</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Notify all members instantly</div><button class="addbtn" style="margin:0 auto" onclick="openM('announce')">Create Announcement</button></div></div></div>
+
+  <div class="page" id="pg-reports"><div class="inner"><div class="ph">📊 Reports</div><div class="pd">Business performance reports</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">📊</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Reports Module</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Revenue, Attendance, and Growth Reports</div><button class="addbtn" style="margin:0 auto" onclick="toast('📊 Reports generated!')">Generate Report</button></div></div></div>
+
+  <div class="page" id="pg-analytics"><div class="inner"><div class="ph">📈 Analytics</div><div class="pd">Advanced data insights</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">📈</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Analytics Dashboard</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Deep insights into gym performance metrics</div><button class="addbtn" style="margin:0 auto" onclick="toast('📈 Analytics loaded!')">View Analytics</button></div></div></div>
+
+  <div class="page" id="pg-settings"><div class="inner"><div class="ph">⚙️ Settings</div><div class="pd">System configuration</div><div class="btc"><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px"><div style="padding:20px;background:var(--bg);border-radius:12px;cursor:pointer;transition:all .2s" onmouseover="this.style.background='#EEE9FF'" onmouseout="this.style.background='var(--bg)'" onclick="toast('👤 Profile settings opened')"><div style="font-weight:700;margin-bottom:4px;font-size:14px">👤 Profile Settings</div><div style="font-size:12px;color:var(--muted)">Update admin profile and password</div></div><div style="padding:20px;background:var(--bg);border-radius:12px;cursor:pointer;transition:all .2s" onmouseover="this.style.background='#EEE9FF'" onmouseout="this.style.background='var(--bg)'" onclick="toast('🔔 Notification preferences saved')"><div style="font-weight:700;margin-bottom:4px;font-size:14px">🔔 Notifications</div><div style="font-size:12px;color:var(--muted)">Configure alert preferences</div></div><div style="padding:20px;background:var(--bg);border-radius:12px;cursor:pointer;transition:all .2s" onmouseover="this.style.background='#EEE9FF'" onmouseout="this.style.background='var(--bg)'" onclick="toast('💰 Billing settings opened')"><div style="font-weight:700;margin-bottom:4px;font-size:14px">💰 Billing & Plans</div><div style="font-size:12px;color:var(--muted)">Manage subscription and pricing</div></div><div style="padding:20px;background:var(--bg);border-radius:12px;cursor:pointer;transition:all .2s" onmouseover="this.style.background='#EEE9FF'" onmouseout="this.style.background='var(--bg)'" onclick="toast('🔒 Security settings opened')"><div style="font-weight:700;margin-bottom:4px;font-size:14px">🔒 Security</div><div style="font-size:12px;color:var(--muted)">2FA and access control</div></div></div></div></div></div>
+
+  <div class="page" id="pg-staff"><div class="inner"><div class="ph">👔 Staff Management</div><div class="pd">Manage your team</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">👔</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Staff Management</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Manage roles, permissions, and staff members</div><button class="addbtn" style="margin:0 auto" onclick="toast('👔 Staff editor opened')">Add Staff Member</button></div></div></div>
+
+  <div class="page" id="pg-backup"><div class="inner"><div class="ph">💾 Backup & Restore</div><div class="pd">Data backup management</div><div class="btc" style="text-align:center;padding:50px"><div style="font-size:48px;margin-bottom:12px">💾</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Backup & Restore</div><div style="color:var(--muted);font-size:13px;margin-bottom:20px">Last successful backup: Today, 3:00 AM</div><button class="addbtn" style="margin:0 auto" onclick="toast('✅ Backup started successfully!')">Backup Now</button></div></div></div>
+
+</div><!-- /main -->
+
+<!-- ── MODALS ── -->
+<div class="mo" id="m-addMember" onclick="bgClose(event,'addMember')">
+  <div class="md">
+    <div class="mh"><div class="mt">➕ Add New Member</div><div class="mc2" onclick="closeM('addMember')">✕</div></div>
+    <div class="fg"><div class="fr"><label>First Name</label><input type="text" placeholder="Rahul"></div><div class="fr"><label>Last Name</label><input type="text" placeholder="Sharma"></div></div>
+    <div class="fr"><label>Phone Number</label><input type="tel" placeholder="9876543210"></div>
+    <div class="fr"><label>Email Address</label><input type="email" placeholder="rahul@email.com"></div>
+    <div class="fg"><div class="fr"><label>Membership Plan</label><select><option>Gold Plan — ₹6,000</option><option>Silver Plan — ₹4,000</option><option>Basic Plan — ₹3,000</option></select></div><div class="fr"><label>Join Date</label><input type="date" value="2024-05-22"></div></div>
+    <div class="fr"><label>Address</label><textarea placeholder="Enter full address..."></textarea></div>
+    <button class="sbtn" onclick="submitM('addMember','✅ New member added successfully!')">Add Member</button>
+  </div>
+</div>
+
+<div class="mo" id="m-addTrainer" onclick="bgClose(event,'addTrainer')">
+  <div class="md">
+    <div class="mh"><div class="mt">🏋️ Add New Trainer</div><div class="mc2" onclick="closeM('addTrainer')">✕</div></div>
+    <div class="fg"><div class="fr"><label>First Name</label><input type="text" placeholder="Ravi"></div><div class="fr"><label>Last Name</label><input type="text" placeholder="Krishnan"></div></div>
+    <div class="fr"><label>Phone Number</label><input type="tel" placeholder="9812345670"></div>
+    <div class="fr"><label>Email Address</label><input type="email" placeholder="ravi@zuvx.com"></div>
+    <div class="fr"><label>Specialization</label><select><option>Strength & Conditioning</option><option>Cardio & HIIT</option><option>Yoga & Flexibility</option><option>Zumba & Dance</option><option>CrossFit</option><option>Bodybuilding</option></select></div>
+    <div class="fg"><div class="fr"><label>Experience (Years)</label><input type="number" placeholder="5" min="0"></div><div class="fr"><label>Salary (₹/month)</label><input type="number" placeholder="35000"></div></div>
+    <button class="sbtn" onclick="submitM('addTrainer','✅ New trainer added successfully!')">Add Trainer</button>
+  </div>
+</div>
+
+<div class="mo" id="m-recPayment" onclick="bgClose(event,'recPayment')">
+  <div class="md">
+    <div class="mh"><div class="mt">💳 Record Payment</div><div class="mc2" onclick="closeM('recPayment')">✕</div></div>
+    <div class="fr"><label>Member Name</label><select><option>Rahul Sharma</option><option>Sneha Patel</option><option>Amit Kumar</option><option>Pooja Singh</option><option>Vikas Verma</option></select></div>
+    <div class="fg"><div class="fr"><label>Amount (₹)</label><input type="number" placeholder="6000"></div><div class="fr"><label>Plan</label><select><option>Gold Plan</option><option>Silver Plan</option><option>Basic Plan</option></select></div></div>
+    <div class="fg"><div class="fr"><label>Payment Method</label><select><option>UPI</option><option>Card</option><option>Cash</option><option>Net Banking</option></select></div><div class="fr"><label>Payment Date</label><input type="date" value="2024-05-22"></div></div>
+    <div class="fr"><label>Notes (optional)</label><textarea placeholder="Add payment notes..."></textarea></div>
+    <button class="sbtn" onclick="submitM('recPayment','💳 Payment recorded successfully!')">Record Payment</button>
+  </div>
+</div>
+
+<div class="mo" id="m-markAtt" onclick="bgClose(event,'markAtt')">
+  <div class="md">
+    <div class="mh"><div class="mt">✅ Mark Attendance</div><div class="mc2" onclick="closeM('markAtt')">✕</div></div>
+    <div class="fr"><label>Member Name</label><select><option>Rahul Sharma</option><option>Sneha Patel</option><option>Amit Kumar</option><option>Pooja Singh</option><option>Vikas Verma</option></select></div>
+    <div class="fg"><div class="fr"><label>Date</label><input type="date" value="2024-05-22"></div><div class="fr"><label>Check-in Time</label><input type="time" value="07:00"></div></div>
+    <div class="fr"><label>Trainer (optional)</label><select><option>-- No Trainer --</option><option>Ravi Krishnan</option><option>Priya Mehta</option><option>Suresh Kaur</option></select></div>
+    <button class="sbtn" onclick="submitM('markAtt','✅ Attendance marked successfully!')">Mark Attendance</button>
+  </div>
+</div>
+
+<div class="mo" id="m-announce" onclick="bgClose(event,'announce')">
+  <div class="md">
+    <div class="mh"><div class="mt">📢 Create Announcement</div><div class="mc2" onclick="closeM('announce')">✕</div></div>
+    <div class="fr"><label>Title</label><input type="text" placeholder="e.g. Holiday Schedule Update"></div>
+    <div class="fr"><label>Message</label><textarea placeholder="Write your announcement here..." style="min-height:90px"></textarea></div>
+    <div class="fg"><div class="fr"><label>Send To</label><select><option>All Members</option><option>Gold Plan Members</option><option>Silver Plan Members</option><option>Basic Plan Members</option></select></div><div class="fr"><label>Priority</label><select><option>Normal</option><option>Important</option><option>Urgent</option></select></div></div>
+    <button class="sbtn" onclick="submitM('announce','📢 Announcement sent to all members!')">Send Announcement</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl"></div>
+
+<script>
+// Charts
+const rCtx = document.getElementById('revChart').getContext('2d');
+const g = rCtx.createLinearGradient(0,0,0,180);
+g.addColorStop(0,'rgba(108,92,231,.22)'); g.addColorStop(1,'rgba(108,92,231,.01)');
+new Chart(rCtx,{type:'line',data:{labels:['May 1','May 3','May 5','May 7','May 9','May 11','May 13','May 15','May 17','May 19','May 21','May 22'],datasets:[{data:[26000,32000,35000,42000,48000,52000,58000,72400,65000,70000,68000,72000],borderColor:'#6C5CE7',borderWidth:2.5,backgroundColor:g,fill:true,tension:.45,pointBackgroundColor:'#6C5CE7',pointRadius:4,pointHoverRadius:6,pointBorderColor:'#fff',pointBorderWidth:2}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1A1D2E',titleColor:'#A89EFF',bodyColor:'#fff',padding:10,cornerRadius:10,callbacks:{label:c=>' ₹'+c.raw.toLocaleString()}}},scales:{x:{grid:{color:'rgba(0,0,0,.04)',drawBorder:false},ticks:{color:'#9A9EB5',font:{size:10,family:'Nunito'}}},y:{grid:{color:'rgba(0,0,0,.04)',drawBorder:false},ticks:{color:'#9A9EB5',font:{size:10,family:'Nunito'},callback:v=>'₹'+(v/1000)+'K'}}}}});
+
+new Chart(document.getElementById('donChart').getContext('2d'),{type:'doughnut',data:{datasets:[{data:[1023,125,100],backgroundColor:['#00C48C','#FF5252','#FF9800'],borderWidth:0,hoverOffset:5}]},options:{cutout:'72%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#1A1D2E',titleColor:'#A89EFF',bodyColor:'#fff',padding:10,cornerRadius:10}}}});
+
+// Navigation
+function goPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('pg-'+id);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// Modals
+function openM(id){ const e=document.getElementById('m-'+id); if(e){e.classList.add('open');document.body.style.overflow='hidden';} }
+function closeM(id){ const e=document.getElementById('m-'+id); if(e){e.classList.remove('open');document.body.style.overflow='';} }
+function bgClose(e,id){ if(e.target.classList.contains('mo')) closeM(id); }
+function submitM(id,msg){ closeM(id); setTimeout(()=>toast(msg),200); }
+
+// Toast
+let tt;
+function toast(msg){
+  const el=document.getElementById('toastEl');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// Sidebar toggle
+function toggleSb(){
+  const s=document.getElementById('sb'); const m=document.querySelector('.main');
+  if(s.style.transform==='translateX(-100%)'){s.style.transform='';m.style.marginLeft='var(--sidebar-w)';}
+  else{s.style.transform='translateX(-100%)';m.style.marginLeft='0';}
+}
+
+// Search
+function handleSearch(v){ if(v.length>2) toast('🔍 Searching for "'+v+'"...'); }
+
+// ESC to close
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.mo.open').forEach(m=>closeM(m.id.replace('m-',''))); });
+</script>
+</body>
+</html>
